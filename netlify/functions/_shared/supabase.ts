@@ -12,7 +12,6 @@ import {
 type ServiceConfig = {
   url: string;
   anonKey: string;
-  allowedOrigin: string;
 };
 
 export function getServiceConfig(): ServiceConfig | null {
@@ -38,7 +37,7 @@ export function getServiceConfig(): ServiceConfig | null {
     return null;
   }
 
-  return { url, anonKey, allowedOrigin };
+  return { url, anonKey };
 }
 
 export function createSupabaseClient(config = getServiceConfig()) {

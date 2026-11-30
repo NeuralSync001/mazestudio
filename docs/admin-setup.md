@@ -8,14 +8,7 @@ O painel em `/admin` usa Netlify Functions e Supabase. A chave `service_role` n�
 2. No SQL Editor, execute a migração `supabase/migrations/20261123000000_secure_catalog.sql`.
 3. Em Authentication, desative a criação pública de contas. Convide somente as pessoas que administrarão a loja.
 4. Exija MFA TOTP nas configurações de autenticação. O painel também bloqueia operações administrativas sem uma sessão MFA de nível AAL2.
-5. Em Authentication → URL Configuration, mantenha o Site URL na origem pública do site e adicione esta URL exata à lista de Redirect URLs:
-
-   ```text
-   https://seu-site.netlify.app/admin/redefinir-senha
-   ```
-
-   O formulário `/admin/redefinir-senha` solicita o link e aceita a nova senha. O destino é construído no servidor com `ADMIN_ALLOWED_ORIGIN`; não permita redirecionamentos arbitrários.
-6. Para cada pessoa autorizada, copie o UUID da conta e insira-o manualmente pelo SQL Editor:
+5. Para cada pessoa autorizada, copie o UUID da conta e insira-o manualmente pelo SQL Editor:
 
    ```sql
    insert into public.admin_users (user_id)
