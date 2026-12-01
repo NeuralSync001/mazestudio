@@ -6,6 +6,7 @@ import {
   type PointerEvent,
 } from "react";
 import { fetchPublicCatalog, type PublicCatalogProduct } from "../lib/publicCatalog";
+import type { ClothingCartLine } from "../types/store";
 import "./MazeClothingPage.css";
 
 const MODELS =
@@ -131,7 +132,16 @@ function HeartIcon() {
 }
 
 type MazeClothingPageProps = {
-  onAddToCart: () => void;
+  cartItems: ClothingCartLine[];
+  cartOpen: boolean;
+  onAddDemoToCart: (key: string, name: string, variantLabel: string) => void;
+  onAddToCart: (
+    product: PublicCatalogProduct,
+    variant: PublicCatalogProduct["variants"][number],
+  ) => void;
+  onCloseCart: () => void;
+  onRemoveCartItem: (key: string) => void;
+  onUpdateCartQuantity: (key: string, delta: number) => void;
 };
 
 function formatPrice(value: number) {
@@ -143,7 +153,142 @@ function formatPrice(value: number) {
   }).format(value);
 }
 
-export function MazeClothingPage({ onAddToCart }: MazeClothingPageProps) {
+function ClothingCartDrawer({
+  items,
+  onClose,
+  onRemove,
+  onUpdateQuantity,
+}: {
+  items: ClothingCartLine[];
+  onClose: () => void;
+  onRemove: (key: string) => void;
+  onUpdateQuantity: (key: string, delta: number) => void;
+}) {
+  const includesConsultation = items.some((item) => item.price === null);
+  const subtotal = items.reduce(
+    (total, item) => total + (item.price ?? 0) * item.quantity,
+    0,
+  );
+
+  return (
+    <div
+      className="mv-cart-overlay"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <aside
+        aria-labelledby="mv-cart-title"
+        aria-modal="true"
+        className="mv-cart-drawer"
+        role="dialog"
+      >
+        <div className="mv-cart-header">
+          <div>
+            <p className="mv-cart-eyebrow">ESPAÇO DA MAZE / MODA</p>
+            <h2 id="mv-cart-title">Sua sacola</h2>
+          </div>
+          <button
+            aria-label="Fechar sacola"
+            className="mv-cart-close"
+            onClick={onClose}
+            type="button"
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="mv-cart-items">
+          {items.length === 0 ? (
+            <div className="mv-cart-empty">
+              <p>Sua sacola está vazia.</p>
+              <button onClick={onClose} type="button">
+                Continuar explorando
+              </button>
+            </div>
+          ) : (
+            items.map((item) => (
+              <article className="mv-cart-item" key={item.key}>
+                <div className="mv-cart-item-image">
+                  {item.imageUrl ? (
+                    <img alt={item.imageAlt} src={item.imageUrl} />
+                  ) : (
+                    <span aria-hidden="true">M</span>
+                  )}
+                </div>
+                <div className="mv-cart-item-details">
+                  <h3>{item.name}</h3>
+                  <p>{item.variantLabel}</p>
+                  <strong>
+                    {item.price === null
+                      ? "Valor sob consulta"
+                      : formatPrice(item.price)}
+                  </strong>
+                  <div className="mv-cart-quantity">
+                    <button
+                      aria-label={`Diminuir quantidade de ${item.name}`}
+                      onClick={() => onUpdateQuantity(item.key, -1)}
+                      type="button"
+                    >
+                      −
+                    </button>
+                    <span>{item.quantity}</span>
+                    <button
+                      aria-label={`Aumentar quantidade de ${item.name}`}
+                      disabled={
+                        item.stock !== null && item.quantity >= item.stock
+                      }
+                      onClick={() => onUpdateQuantity(item.key, 1)}
+                      type="button"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+                <button
+                  aria-label={`Remover ${item.name} da sacola`}
+                  className="mv-cart-remove"
+                  onClick={() => onRemove(item.key)}
+                  type="button"
+                >
+                  Remover
+                </button>
+              </article>
+            ))
+          )}
+        </div>
+
+        {items.length > 0 && (
+          <div className="mv-cart-summary">
+            <div>
+              <span>Subtotal</span>
+              <strong>
+                {includesConsultation ? "Valores sob consulta" : formatPrice(subtotal)}
+              </strong>
+            </div>
+            <p>
+              Sacola demonstrativa. Pedidos, entrega e pagamento ainda não são
+              processados pelo site.
+            </p>
+            <button onClick={onClose} type="button">
+              Continuar explorando
+            </button>
+          </div>
+        )}
+      </aside>
+    </div>
+  );
+}
+
+export function MazeClothingPage({
+  cartItems,
+  cartOpen,
+  onAddDemoToCart,
+  onAddToCart,
+  onCloseCart,
+  onRemoveCartItem,
+  onUpdateCartQuantity,
+}: MazeClothingPageProps) {
   const stageRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLElement>(null);
   const modelRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -158,6 +303,9 @@ export function MazeClothingPage({ onAddToCart }: MazeClothingPageProps) {
   const [savedItems, setSavedItems] = useState<Set<string>>(() => new Set());
   const [stockCategory, setStockCategory] = useState<StockCategory>("Todas");
   const [stockSearch, setStockSearch] = useState("");
+  const [selectedVariantIds, setSelectedVariantIds] = useState<
+    Record<string, string>
+  >({});
   const [catalogProducts, setCatalogProducts] = useState<PublicCatalogProduct[]>([]);
   const [catalogSource, setCatalogSource] = useState<
     "loading" | "demo" | "live" | "error"
@@ -231,6 +379,20 @@ export function MazeClothingPage({ onAddToCart }: MazeClothingPageProps) {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!cartOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") onCloseCart();
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [cartOpen, onCloseCart]);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -508,6 +670,13 @@ export function MazeClothingPage({ onAddToCart }: MazeClothingPageProps) {
     });
   };
 
+  const scrollToStock = () => {
+    document.getElementById("estoque")?.scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  };
+
   const updateCursor = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType === "mouse") setShowRing(true);
   };
@@ -616,9 +785,9 @@ export function MazeClothingPage({ onAddToCart }: MazeClothingPageProps) {
                 <h2 className="mv-wide">{item[4]}</h2>
                 <span>{item[5]}</span>
                 <button
-                  aria-label={`Adicionar ${item[4]} à sacola`}
+                  aria-label={`Ver estoque de roupas, incluindo ${item[4]}`}
                   className="mv-add"
-                  onClick={onAddToCart}
+                  onClick={scrollToStock}
                   type="button"
                 />
               </div>
@@ -706,6 +875,13 @@ export function MazeClothingPage({ onAddToCart }: MazeClothingPageProps) {
                   const lowestPrice = Math.min(
                     ...product.variants.map((variant) => variant.price),
                   );
+                  const selectedVariant =
+                    product.variants.find(
+                      (variant) =>
+                        variant.id === selectedVariantIds[product.id],
+                    ) ??
+                    product.variants.find((variant) => variant.stock > 0) ??
+                    product.variants[0];
                   return (
                     <article className="mv-stock-card" key={product.id}>
                       <div className="mv-stock-image">
@@ -743,11 +919,40 @@ export function MazeClothingPage({ onAddToCart }: MazeClothingPageProps) {
                         <strong className="mv-stock-price">
                           A partir de {formatPrice(lowestPrice)}
                         </strong>
+                        {product.variants.length > 1 ? (
+                          <label className="mv-stock-variant">
+                            <span>Tamanho / variação</span>
+                            <select
+                              onChange={(event) =>
+                                setSelectedVariantIds((current) => ({
+                                  ...current,
+                                  [product.id]: event.target.value,
+                                }))
+                              }
+                              value={selectedVariant.id}
+                            >
+                              {product.variants.map((variant) => (
+                                <option
+                                  disabled={variant.stock === 0}
+                                  key={variant.id}
+                                  value={variant.id}
+                                >
+                                  {variant.label}
+                                  {variant.stock === 0 ? " — esgotado" : ""}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        ) : (
+                          <p className="mv-stock-variant-label">
+                            Variação: {selectedVariant.label}
+                          </p>
+                        )}
                         <button
                           aria-label={`Adicionar ${product.name} à sacola`}
                           className="mv-stock-add"
-                          disabled={availableStock === 0}
-                          onClick={onAddToCart}
+                          disabled={selectedVariant.stock === 0}
+                          onClick={() => onAddToCart(product, selectedVariant)}
                           type="button"
                         >
                           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -792,7 +997,13 @@ export function MazeClothingPage({ onAddToCart }: MazeClothingPageProps) {
                       <button
                         aria-label={`Adicionar ${item[4]} à sacola`}
                         className="mv-stock-add"
-                        onClick={onAddToCart}
+                        onClick={() =>
+                          onAddDemoToCart(
+                            `demo-stock-${itemIndex}`,
+                            item[4],
+                            `${category} · valor e tamanho sob consulta`,
+                          )
+                        }
                         type="button"
                       >
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -821,6 +1032,14 @@ export function MazeClothingPage({ onAddToCart }: MazeClothingPageProps) {
         <p className="mv-error" role="alert">
           {assetError}
         </p>
+      )}
+      {cartOpen && (
+        <ClothingCartDrawer
+          items={cartItems}
+          onClose={onCloseCart}
+          onRemove={onRemoveCartItem}
+          onUpdateQuantity={onUpdateCartQuantity}
+        />
       )}
     </div>
   );

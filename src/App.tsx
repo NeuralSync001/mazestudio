@@ -11,6 +11,8 @@ import { HomePage } from "./pages/HomePage";
 import { MazeClothingPage } from "./pages/MazeClothingPage";
 import { PerfumeStorePage } from "./pages/PerfumeStorePage";
 import { AdminPage } from "./pages/AdminPage";
+import type { PublicCatalogProduct } from "./lib/publicCatalog";
+import type { ClothingCartLine } from "./types/store";
 
 function ScrollToAnchor() {
   const { pathname, hash } = useLocation();
@@ -93,7 +95,84 @@ function AppLayout() {
   const isClothing = pathname === "/roupas";
   const isPerfumeStore = pathname === "/perfumes";
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
-  const [cartCount, setCartCount] = useState(0);
+  const [clothingCart, setClothingCart] = useState<
+    Record<string, ClothingCartLine>
+  >({});
+  const [clothingCartOpen, setClothingCartOpen] = useState(false);
+  const cartCount = Object.values(clothingCart).reduce(
+    (total, item) => total + item.quantity,
+    0,
+  );
+
+  const addClothingToCart = (
+    product: PublicCatalogProduct,
+    variant: PublicCatalogProduct["variants"][number],
+  ) => {
+    if (variant.stock < 1) return;
+    const key = `${product.id}::${variant.id}`;
+    setClothingCart((current) => {
+      const existing = current[key];
+      if (existing && existing.quantity >= variant.stock) return current;
+      return {
+        ...current,
+        [key]: {
+          key,
+          name: product.name,
+          variantLabel: variant.label,
+          price: variant.price,
+          stock: variant.stock,
+          quantity: (existing?.quantity ?? 0) + 1,
+          imageUrl: product.images[0]?.url ?? null,
+          imageAlt: product.images[0]?.alt_text ?? "",
+        },
+      };
+    });
+    setClothingCartOpen(true);
+  };
+
+  const addDemoClothingToCart = (
+    key: string,
+    name: string,
+    variantLabel: string,
+  ) => {
+    setClothingCart((current) => ({
+      ...current,
+      [key]: {
+        key,
+        name,
+        variantLabel,
+        price: null,
+        stock: null,
+        quantity: (current[key]?.quantity ?? 0) + 1,
+        imageUrl: null,
+        imageAlt: "",
+      },
+    }));
+    setClothingCartOpen(true);
+  };
+
+  const updateClothingCartQuantity = (key: string, delta: number) => {
+    setClothingCart((current) => {
+      const item = current[key];
+      if (!item) return current;
+      const quantity = item.quantity + delta;
+      if (quantity <= 0) {
+        const next = { ...current };
+        delete next[key];
+        return next;
+      }
+      if (item.stock !== null && quantity > item.stock) return current;
+      return { ...current, [key]: { ...item, quantity } };
+    });
+  };
+
+  const removeClothingCartItem = (key: string) => {
+    setClothingCart((current) => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  };
 
   useLayoutEffect(() => {
     document.documentElement.classList.toggle("perfume-route", isPerfumeStore);
@@ -119,7 +198,10 @@ function AppLayout() {
       }
     >
       {!isPerfumeStore && !isAdmin && (
-        <SiteHeader cartCount={isClothing ? cartCount : undefined} />
+        <SiteHeader
+          cartCount={isClothing ? cartCount : undefined}
+          onOpenCart={() => setClothingCartOpen(true)}
+        />
       )}
       <Routes>
         <Route path="/" element={<HomePage />} />
@@ -127,7 +209,13 @@ function AppLayout() {
           path="/roupas"
           element={
             <MazeClothingPage
-              onAddToCart={() => setCartCount((count) => count + 1)}
+              cartItems={Object.values(clothingCart)}
+              cartOpen={clothingCartOpen}
+              onAddDemoToCart={addDemoClothingToCart}
+              onAddToCart={addClothingToCart}
+              onCloseCart={() => setClothingCartOpen(false)}
+              onRemoveCartItem={removeClothingCartItem}
+              onUpdateCartQuantity={updateClothingCartQuantity}
             />
           }
         />

@@ -586,6 +586,31 @@
   stroke-width: 1.7;
 }
 
+.mv-stock-variant {
+  display: grid;
+  gap: 5px;
+  margin-top: 10px;
+  color: var(--mv-mid);
+  font-size: 0.68rem;
+}
+
+.mv-stock-variant select {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid rgba(89, 52, 93, 0.2);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--mv-ink);
+  font: inherit;
+}
+
+.mv-stock-variant-label {
+  margin-top: 10px;
+  color: var(--mv-mid);
+  font-size: 0.68rem;
+}
+
 .mv-stock-empty {
   grid-column: 1 / -1;
   padding: 48px 20px;
@@ -593,6 +618,201 @@
   border-radius: 10px;
   color: var(--mv-mid);
   text-align: center;
+}
+
+.mv-cart-overlay {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(31, 22, 33, 0.42);
+  font-family: Kanit, sans-serif;
+}
+
+.mv-cart-drawer {
+  display: flex;
+  width: min(100%, 440px);
+  height: 100%;
+  flex-direction: column;
+  padding: clamp(20px, 4vw, 32px);
+  background: #fff;
+  box-shadow: -16px 0 48px rgba(31, 22, 33, 0.16);
+  color: var(--mv-ink);
+}
+
+.mv-cart-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(89, 52, 93, 0.12);
+}
+
+.mv-cart-eyebrow {
+  color: var(--mv-mid);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+.mv-cart-header h2 {
+  margin-top: 5px;
+  font-size: 1.55rem;
+  font-weight: 700;
+}
+
+.mv-cart-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(89, 52, 93, 0.2) !important;
+  border-radius: 50%;
+  font-size: 1.5rem !important;
+  line-height: 1 !important;
+}
+
+.mv-cart-items {
+  flex: 1;
+  overflow: auto;
+}
+
+.mv-cart-empty {
+  display: grid;
+  min-height: 220px;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  color: var(--mv-mid);
+  text-align: center;
+}
+
+.mv-cart-empty p {
+  color: var(--mv-ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.mv-cart-empty button,
+.mv-cart-summary > button {
+  min-height: 42px;
+  padding: 0 18px !important;
+  border: 1px solid var(--mv-ink) !important;
+  border-radius: 999px;
+  color: var(--mv-ink) !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+}
+
+.mv-cart-item {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 18px 0;
+  border-bottom: 1px solid rgba(89, 52, 93, 0.1);
+}
+
+.mv-cart-item-image {
+  display: grid;
+  width: 72px;
+  height: 88px;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 7px;
+  background: #f5eff9;
+  color: var(--mv-mid);
+}
+
+.mv-cart-item-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mv-cart-item-details {
+  min-width: 0;
+}
+
+.mv-cart-item-details h3 {
+  overflow: hidden;
+  color: var(--mv-ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.mv-cart-item-details p {
+  margin-top: 3px;
+  color: var(--mv-mid);
+  font-size: 0.7rem;
+}
+
+.mv-cart-item-details strong {
+  display: block;
+  margin-top: 5px;
+  color: var(--mv-ink);
+  font-size: 0.8rem;
+}
+
+.mv-cart-quantity {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 12px;
+  margin-top: 9px;
+  border: 1px solid rgba(89, 52, 93, 0.16);
+  border-radius: 999px;
+}
+
+.mv-cart-quantity button {
+  width: 30px;
+  height: 28px;
+  font-size: 1rem !important;
+}
+
+.mv-cart-quantity button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.mv-cart-quantity span {
+  min-width: 12px;
+  color: var(--mv-ink);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.mv-cart-remove {
+  align-self: start;
+  color: var(--mv-mid) !important;
+  font-size: 0.68rem !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mv-cart-summary {
+  padding-top: 18px;
+  border-top: 1px solid rgba(89, 52, 93, 0.12);
+}
+
+.mv-cart-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--mv-ink);
+  font-size: 0.84rem;
+}
+
+.mv-cart-summary > p {
+  margin: 10px 0 16px;
+  color: var(--mv-mid);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.mv-cart-summary > button {
+  width: 100%;
 }
 
 .mv-wait {

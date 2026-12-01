@@ -3,6 +3,7 @@ import { BooksyAction } from "./BooksyAction";
 
 type SiteHeaderProps = {
   cartCount?: number;
+  onOpenCart?: () => void;
 };
 
 const navigation = [
@@ -11,7 +12,7 @@ const navigation = [
   { label: "Perfumes", to: "/perfumes" },
 ];
 
-export function SiteHeader({ cartCount }: SiteHeaderProps) {
+export function SiteHeader({ cartCount, onOpenCart }: SiteHeaderProps) {
   return (
     <header className="relative z-30 bg-paper px-5 pt-3 sm:px-8 sm:pt-4">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-plum/10 pb-3">
@@ -43,12 +44,15 @@ export function SiteHeader({ cartCount }: SiteHeaderProps) {
           label="Agendar"
         />
         {cartCount !== undefined && (
-          <span
+          <button
             aria-live="polite"
+            aria-label={`Abrir sacola, ${cartCount} itens`}
             className="text-[0.55rem] font-semibold uppercase tracking-[0.1em] text-plum sm:text-[0.6rem]"
+            onClick={onOpenCart}
+            type="button"
           >
             Sacola ({cartCount})
-          </span>
+          </button>
         )}
       </div>
     </header>
