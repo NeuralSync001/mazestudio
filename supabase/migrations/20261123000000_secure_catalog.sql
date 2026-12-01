@@ -43,8 +43,8 @@ $$;
 
 revoke all on function private.is_admin_user() from public, anon;
 revoke all on function private.has_admin_mfa() from public, anon;
-grant execute on function private.is_admin_user() to authenticated;
-grant execute on function private.has_admin_mfa() to authenticated;
+grant execute on function private.is_admin_user() to anon, authenticated;
+grant execute on function private.has_admin_mfa() to anon, authenticated;
 
 create table public.products (
   id uuid primary key default gen_random_uuid(),
