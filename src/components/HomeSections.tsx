@@ -1,9 +1,4 @@
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUp,
-  Clock3,
-} from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, Clock3 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -153,89 +148,5 @@ export function BookingSection() {
         </div>
       </div>
     </section>
-  );
-}
-
-export function CollectionsSection() {
-  return (
-    <section className="ambient-collections px-5 py-14 sm:px-8 sm:py-20">
-      <div className="mx-auto max-w-md">
-        <FadeIn className="mb-4 text-center sm:mb-5">
-          <p className="mb-1 text-[0.55rem] font-semibold uppercase tracking-[0.22em] text-plum/60">
-            Explore
-          </p>
-          <h2 className="text-sm font-bold uppercase tracking-tight text-plum">
-            Nossas páginas
-          </h2>
-        </FadeIn>
-
-        <div className="grid gap-2 sm:grid-cols-2">
-          <CollectionCard
-            description="Área de roupas em preparação."
-            number="01"
-            title="Roupas"
-            to="/roupas"
-            variant="lavender"
-          />
-          <CollectionCard
-            description="Área de perfumes em preparação."
-            number="02"
-            title="Perfumes"
-            to="/perfumes"
-            variant="plum"
-          />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-type CollectionCardProps = {
-  number: string;
-  title: string;
-  description: string;
-  to: string;
-  variant: "lavender" | "plum";
-};
-
-function CollectionCard({
-  number,
-  title,
-  description,
-  to,
-  variant,
-}: CollectionCardProps) {
-  const isLavender = variant === "lavender";
-
-  return (
-    <Link
-      className={`group relative flex min-h-16 flex-col justify-between overflow-hidden rounded-md p-2.5 transition-transform duration-300 hover:-translate-y-1 sm:min-h-20 ${
-        isLavender
-          ? "bg-lavender/25 text-plum"
-          : "border border-plum/10 bg-plum/[0.03] text-plum"
-      }`}
-      to={to}
-    >
-      <span className="text-[0.45rem] font-semibold tracking-[0.12em] opacity-60">
-        {number} / ESPAÇO DA MAZE
-      </span>
-      <div className="relative z-10 flex items-end justify-between gap-4">
-        <div>
-          <h3 className="text-sm font-bold uppercase leading-none">
-            {title}
-          </h3>
-          <p className="mt-1 text-[0.55rem] opacity-75">{description}</p>
-        </div>
-        <span className="mb-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current transition-transform duration-300 group-hover:translate-x-1">
-          <ArrowRight aria-hidden="true" size={11} />
-        </span>
-      </div>
-      <span
-        aria-hidden="true"
-        className={`absolute -right-4 -top-6 h-16 w-16 rounded-full border ${
-          isLavender ? "border-paper/60" : "border-lavender/35"
-        }`}
-      />
-    </Link>
   );
 }

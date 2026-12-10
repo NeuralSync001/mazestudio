@@ -1,6 +1,5 @@
 import {
   BookingSection,
-  CollectionsSection,
   ServicesSection,
 } from "../components/HomeSections";
 import { HeroSection } from "../components/HeroSection";
@@ -11,7 +10,6 @@ export function HomePage() {
       <HeroSection />
       <ServicesSection />
       <BookingSection />
-      <CollectionsSection />
     </main>
   );
 }
