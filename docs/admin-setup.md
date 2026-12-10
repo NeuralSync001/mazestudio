@@ -48,6 +48,7 @@ Essas variáveis são lidas por funções no servidor e não usam o prefixo `VIT
    `https://SEU-DOMINIO/.netlify/functions/booking-calendar?action=callback`
 3. Salve o Client ID e o Client Secret exclusivamente nas variáveis da Netlify. No painel, conecte o calendário e cadastre serviços e horários antes de ativar os agendamentos.
 4. A chave `SUPABASE_SERVICE_ROLE_KEY` é necessária porque os procedimentos internos de reserva são restritos ao servidor. O backend usa essa chave somente dentro de Netlify Functions; chamadas do navegador não recebem permissão para criar ou confirmar reservas diretamente no banco.
+5. Cada agendamento cria um evento com notificações do Google Calendar no app 24 horas e 2 horas antes. O endereço `mazestudiom@gmail.com` recebe o convite do evento com os detalhes do agendamento; cancelamentos também notificam esse endereço.
 
 Depois, publique uma nova implantação. Para desenvolvimento local, use `netlify dev` após configurar as mesmas variáveis em um arquivo `.env` local, que não deve ser enviado ao Git. O servidor Vite isolado não executa as funções seguras.
 

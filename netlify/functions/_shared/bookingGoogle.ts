@@ -10,6 +10,7 @@ const TIME_ZONE = "America/Sao_Paulo";
 const CALENDAR_API = "https://www.googleapis.com/calendar/v3";
 const OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const OAUTH_REDIRECT_PATH = "/.netlify/functions/booking-calendar?action=callback";
+const BOOKING_NOTIFICATION_EMAIL = "mazestudiom@gmail.com";
 
 export class BookingGoogleError extends Error {
   constructor(
@@ -321,7 +322,7 @@ export async function createGoogleCalendarEvent(
   const { accessToken, calendarId } = await getGoogleAccessToken(client);
   const data = await googleCalendarRequest(
     accessToken,
-    `/calendars/${encodeURIComponent(calendarId)}/events`,
+    `/calendars/${encodeURIComponent(calendarId)}/events?sendUpdates=all`,
     {
       method: "POST",
       body: JSON.stringify({
@@ -333,6 +334,14 @@ export async function createGoogleCalendarEvent(
         ].join("\n"),
         start: { dateTime: input.startsAt, timeZone: TIME_ZONE },
         end: { dateTime: input.endsAt, timeZone: TIME_ZONE },
+        attendees: [{ email: BOOKING_NOTIFICATION_EMAIL }],
+        reminders: {
+          useDefault: false,
+          overrides: [
+            { method: "popup", minutes: 24 * 60 },
+            { method: "popup", minutes: 2 * 60 },
+          ],
+        },
         extendedProperties: {
           private: { mazeBookingId: input.bookingId },
         },
@@ -355,7 +364,7 @@ export async function deleteGoogleCalendarEvent(
   const { accessToken, calendarId } = await getGoogleAccessToken(client);
   await googleCalendarRequest(
     accessToken,
-    `/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`,
+    `/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}?sendUpdates=all`,
     { method: "DELETE" },
   );
 }
