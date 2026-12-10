@@ -3,25 +3,45 @@ import {
   ArrowRight,
   ArrowUp,
   Clock3,
-  Image as ImageIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  formatBookingPrice,
+  getPublicBookingServices,
+  type PublicBookingService,
+} from "../lib/bookingApi";
 import { FadeIn } from "./FadeIn";
-import { BooksyAction, booksyBookingUrl } from "./BooksyAction";
-
-const services = Array.from({ length: 20 }, (_, index) => {
-  const number = String(index + 1).padStart(2, "0");
-
-  return {
-    number,
-    title: `Serviço ${number}`,
-    description: "O que é e o que esse serviço faz.",
-  };
-});
 
 export function ServicesSection() {
   const [showAllServices, setShowAllServices] = useState(false);
+  const [services, setServices] = useState<PublicBookingService[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getPublicBookingServices()
+      .then((result) => {
+        if (active) setServices(result.services);
+      })
+      .catch((requestError: unknown) => {
+        if (active) {
+          setError(
+            requestError instanceof Error
+              ? requestError.message
+              : "Não foi possível carregar os serviços.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const visibleServices = showAllServices ? services : services.slice(0, 4);
 
   return (
@@ -38,69 +58,69 @@ export function ServicesSection() {
             Serviços
           </h2>
           <p className="mx-auto mt-1.5 max-w-sm text-[0.65rem] leading-relaxed text-plum/70 sm:text-xs">
-            Conheça os atendimentos do Espaço da Maze. As informações serão
-            adicionadas aqui.
+            Conheça os atendimentos disponíveis no Espaço da Mazé.
           </p>
         </FadeIn>
 
-        <div
-          className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4"
-          id="lista-servicos"
-        >
-          {visibleServices.map((service, index) => (
-            <FadeIn
-              key={service.number}
-              delay={(index % 4) * 0.04}
-              y={12}
+        {loading ? (
+          <p className="py-8 text-center text-xs text-plum/60">Carregando serviços…</p>
+        ) : services.length ? (
+          <>
+            <div
+              className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4"
+              id="lista-servicos"
             >
-              <article className="flex h-full items-center gap-2 rounded-lg border border-plum/10 bg-paper p-2 transition-transform duration-300 hover:-translate-y-1">
-                <div
-                  aria-label={`Espaço reservado para foto do ${service.title}`}
-                  className="flex h-11 w-11 shrink-0 flex-col items-center justify-center gap-0.5 rounded-md bg-lavender/25 text-plum/55"
-                  role="img"
-                >
-                  <ImageIcon aria-hidden="true" size={14} strokeWidth={1.5} />
-                  <span className="text-[0.45rem] font-semibold uppercase tracking-wide">
-                    Foto
-                  </span>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[0.45rem] font-semibold tracking-[0.08em] text-plum/45">
-                    {service.number} / SERVIÇO
-                  </p>
-                  <h3 className="mt-0.5 text-[0.7rem] font-bold uppercase tracking-wide text-plum">
-                    {service.title}
-                  </h3>
-                  <p className="mt-0.5 text-[0.55rem] leading-snug text-plum/65">
-                    {service.description}
-                  </p>
-                  <Link
-                    className="mt-0.5 inline-flex items-center gap-1 text-[0.55rem] font-semibold text-plum transition-colors hover:text-plum/70"
-                    to="/#agendamento"
-                  >
-                    Agendar serviço
-                    <ArrowRight aria-hidden="true" size={10} />
-                  </Link>
-                </div>
-              </article>
-            </FadeIn>
-          ))}
-        </div>
+              {visibleServices.map((service, index) => (
+                <FadeIn key={service.id} delay={(index % 4) * 0.04} y={12}>
+                  <article className="flex h-full min-h-28 flex-col justify-between rounded-lg border border-plum/10 bg-paper p-3 transition-transform duration-300 hover:-translate-y-1">
+                    <div>
+                      <p className="text-[0.5rem] font-semibold tracking-[0.08em] text-plum/45">
+                        {String(index + 1).padStart(2, "0")} / SERVIÇO
+                      </p>
+                      <h3 className="mt-1 text-xs font-bold uppercase tracking-wide text-plum">
+                        {service.name}
+                      </h3>
+                      <p className="mt-1 line-clamp-3 text-[0.6rem] leading-snug text-plum/65">
+                        {service.description}
+                      </p>
+                      <p className="mt-1 text-[0.55rem] font-semibold text-plum/55">
+                        {service.duration_minutes} min · {formatBookingPrice(service.price_min, service.price_max)}
+                      </p>
+                    </div>
+                    <Link
+                      className="mt-3 inline-flex w-fit items-center gap-1 text-[0.6rem] font-semibold text-plum transition-colors hover:text-plum/70"
+                      to={`/agendar?serviceId=${encodeURIComponent(service.id)}`}
+                    >
+                      Agendar serviço
+                      <ArrowRight aria-hidden="true" size={11} />
+                    </Link>
+                  </article>
+                </FadeIn>
+              ))}
+            </div>
 
-        <button
-          aria-controls="lista-servicos"
-          aria-expanded={showAllServices}
-          className="mx-auto mt-4 flex items-center gap-1 rounded-full border border-plum/20 px-3 py-1.5 text-[0.6rem] font-semibold uppercase tracking-wide text-plum transition-colors hover:bg-lavender/25"
-          onClick={() => setShowAllServices((show) => !show)}
-          type="button"
-        >
-          {showAllServices ? "Ver menos" : "Ver mais"}
-          {showAllServices ? (
-            <ArrowUp aria-hidden="true" size={12} />
-          ) : (
-            <ArrowDown aria-hidden="true" size={12} />
-          )}
-        </button>
+            {services.length > 4 && (
+              <button
+                aria-controls="lista-servicos"
+                aria-expanded={showAllServices}
+                className="mx-auto mt-4 flex items-center gap-1 rounded-full border border-plum/20 px-3 py-1.5 text-[0.6rem] font-semibold uppercase tracking-wide text-plum transition-colors hover:bg-lavender/25"
+                onClick={() => setShowAllServices((show) => !show)}
+                type="button"
+              >
+                {showAllServices ? "Ver menos" : "Ver mais"}
+                {showAllServices ? (
+                  <ArrowUp aria-hidden="true" size={12} />
+                ) : (
+                  <ArrowDown aria-hidden="true" size={12} />
+                )}
+              </button>
+            )}
+          </>
+        ) : (
+          <p className="mx-auto max-w-md rounded-xl border border-plum/10 bg-paper px-4 py-6 text-center text-xs leading-relaxed text-plum/65">
+            {error || "Os serviços serão exibidos aqui assim que a agenda for configurada."}
+          </p>
+        )}
       </div>
     </section>
   );
@@ -120,17 +140,16 @@ export function BookingSection() {
               Agende seu horário
             </h2>
             <p className="mx-auto mt-1 max-w-xs text-[0.6rem] leading-relaxed text-plum/65">
-              {booksyBookingUrl
-                ? "Escolha um horário disponível diretamente pela agenda do Booksy."
-                : "A área está pronta. O link público de agendamento do Booksy será conectado aqui."}
+              Consulte os serviços configurados e escolha um horário disponível.
             </p>
           </div>
-          <BooksyAction
-            className="px-3 py-1.5 text-[0.55rem]"
-            disabledWhenUnavailable
-            fallbackTo="#agendamento"
-            label="Abrir agenda do Booksy"
-          />
+          <Link
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-plum px-4 py-2 text-[0.6rem] font-semibold text-paper outline outline-2 outline-lavender transition-colors hover:bg-plum/90"
+            to="/agendar"
+          >
+            Consultar horários
+            <ArrowRight aria-hidden="true" size={12} />
+          </Link>
         </div>
       </div>
     </section>

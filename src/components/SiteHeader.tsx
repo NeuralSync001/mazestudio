@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { BooksyAction } from "./BooksyAction";
 
 type SiteHeaderProps = {
   cartCount?: number;
@@ -38,11 +37,12 @@ export function SiteHeader({ cartCount, onOpenCart }: SiteHeaderProps) {
           ))}
         </nav>
 
-        <BooksyAction
-          className="px-3 py-1.5 text-[0.6rem] sm:px-3.5 sm:py-1.5 sm:text-[0.65rem]"
-          fallbackTo="/#agendamento"
-          label="Agendar"
-        />
+        <Link
+          className="inline-flex items-center justify-center rounded-full bg-plum px-3 py-1.5 text-[0.6rem] font-semibold text-paper outline outline-2 outline-lavender transition-colors hover:bg-plum/90 sm:px-3.5 sm:py-1.5 sm:text-[0.65rem]"
+          to="/agendar"
+        >
+          Agendar
+        </Link>
         {cartCount !== undefined && (
           <button
             aria-live="polite"

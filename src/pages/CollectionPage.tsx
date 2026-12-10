@@ -1,6 +1,5 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { BooksyAction } from "../components/BooksyAction";
 
 type CollectionPageProps = {
   category: "roupas" | "perfumes";
@@ -85,11 +84,12 @@ export function CollectionPage({ category }: CollectionPageProps) {
               <ArrowRight aria-hidden="true" size={12} />
             </Link>
           </div>
-          <BooksyAction
-            className="px-3 py-1.5 text-[0.6rem]"
-            fallbackTo="/#agendamento"
-            label="Agendar serviço"
-          />
+          <Link
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-plum px-3 py-1.5 text-[0.6rem] font-semibold text-paper outline outline-2 outline-lavender transition-colors hover:bg-plum/90"
+            to="/agendar"
+          >
+            Agendar serviço
+          </Link>
         </div>
       </div>
     </main>

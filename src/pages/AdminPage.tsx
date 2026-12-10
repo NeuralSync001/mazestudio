@@ -11,6 +11,7 @@ import {
   ArrowRight,
   BadgeCheck,
   Boxes,
+  CalendarDays,
   Check,
   ChevronDown,
   Clock3,
@@ -30,7 +31,8 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { AdminBookingSection } from "../components/AdminBookingSection";
 import {
   AdminApiError,
   deleteAdminProduct,
@@ -59,7 +61,7 @@ type AuthScreen =
   | "mfa_setup"
   | "mfa_challenge"
   | "ready";
-type PanelSection = "overview" | "products";
+type PanelSection = "overview" | "products" | "booking";
 type Notice = { tone: "success" | "error" | "info"; message: string };
 type VariantForm = {
   label: string;
@@ -912,6 +914,8 @@ function ProductEditor({
 }
 
 export function AdminPage() {
+  const [searchParams] = useSearchParams();
+  const calendarResult = searchParams.get("bookingCalendar");
   const [screen, setScreen] = useState<AuthScreen>("loading");
   const [auth, setAuth] = useState<AdminAuthState>({ state: "signed_out" });
   const [authError, setAuthError] = useState("");
@@ -928,6 +932,12 @@ export function AdminPage() {
   const [filterCategory, setFilterCategory] = useState<"all" | CatalogCategory>("all");
   const [filterStatus, setFilterStatus] = useState<"all" | ProductStatus>("all");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    if (calendarResult === "connected" || calendarResult === "error") {
+      setSection("booking");
+    }
+  }, [calendarResult]);
 
   const checkSession = useCallback(async () => {
     setScreen("loading");
@@ -1177,12 +1187,16 @@ export function AdminPage() {
       : "Adicionar produto"
     : section === "overview"
       ? "Início"
-      : "Produtos";
+      : section === "products"
+        ? "Produtos"
+        : "Agendamentos";
   const pageTitle = editorOpen
     ? sectionTitle
     : section === "overview"
       ? "Olá, Mazé"
-      : "Seus produtos";
+      : section === "products"
+        ? "Seus produtos"
+        : "Agendamentos";
 
   return (
     <div className="admin-app">
@@ -1228,6 +1242,17 @@ export function AdminPage() {
             >
               <Package size={18} /> Produtos
               <span className="admin-nav-count">{products.length}</span>
+            </button>
+            <button
+              className={section === "booking" ? "is-active" : ""}
+              onClick={() => {
+                setSection("booking");
+                setEditorOpen(false);
+                setMobileNavOpen(false);
+              }}
+              type="button"
+            >
+              <CalendarDays size={18} /> Agendamentos
             </button>
           </nav>
           <div className="admin-sidebar-spacer" />
@@ -1406,7 +1431,7 @@ export function AdminPage() {
                   <button onClick={() => { setSection("products"); setEditorOpen(false); }} type="button">Ver produtos</button>
                 </div>
               </section>
-            ) : (
+            ) : section === "products" ? (
               <section className="admin-products-view" aria-labelledby="admin-products-title">
                 <div className="admin-page-heading">
                   <div>
@@ -1537,6 +1562,8 @@ export function AdminPage() {
                   </div>
                 )}
               </section>
+            ) : (
+              <AdminBookingSection calendarResult={calendarResult} />
             )}
 
             <footer className="admin-footer">

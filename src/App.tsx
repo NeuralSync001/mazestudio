@@ -11,6 +11,7 @@ import { HomePage } from "./pages/HomePage";
 import { MazeClothingPage } from "./pages/MazeClothingPage";
 import { PerfumeStorePage } from "./pages/PerfumeStorePage";
 import { AdminPage } from "./pages/AdminPage";
+import { BookingPage } from "./pages/BookingPage";
 import type { PublicCatalogProduct } from "./lib/publicCatalog";
 import type { ClothingCartLine } from "./types/store";
 
@@ -220,6 +221,7 @@ function AppLayout() {
           }
         />
         <Route path="/perfumes" element={<PerfumeStorePage />} />
+        <Route path="/agendar" element={<BookingPage />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
