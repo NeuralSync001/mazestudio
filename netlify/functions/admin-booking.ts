@@ -11,6 +11,7 @@ import {
   deleteGoogleCalendarEvent,
 } from "./_shared/bookingGoogle";
 import {
+  createBookingServiceClient,
   getAssuranceLevel,
   hasAdminRole,
   restoreSession,
@@ -317,7 +318,14 @@ export const handler: Handler = async (event) => {
       }
       if (typeof eventId === "string" && eventId) {
         try {
-          await deleteGoogleCalendarEvent(restored.client, eventId);
+          const serviceClient = createBookingServiceClient();
+          if (!serviceClient) {
+            throw new BookingGoogleError(
+              "O acesso interno ao Google Calendar não está configurado.",
+              "booking_service_client_unavailable",
+            );
+          }
+          await deleteGoogleCalendarEvent(serviceClient, eventId);
         } catch (calendarError) {
           logSafeFailure("admin-booking-calendar-cancel", calendarError);
           return respond(200, {
